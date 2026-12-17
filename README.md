@@ -21,7 +21,7 @@
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest -v
 # 이미지 이름: 기본값은 deploy/config.sh 의 IMAGE. 다르면 환경 변수로 넘긴다.
-export IMAGE=ghcr.io/<github-id>/swdesign-hw2-<학번>
+export IMAGE=ghcr.io/miae5621-ui/swdesign-hw2-224805
 ```
 
 ## 1. 릴리스
