@@ -2,7 +2,7 @@ import os
 from flask import Flask, jsonify
 
 app = Flask(__name__)
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 # 기능 깃발: 이미지를 다시 빌드하지 않고 컨테이너 환경 변수로 켜고 끈다.
 def seat_floor_enabled():
@@ -28,7 +28,7 @@ def seats():
     with_floor = seat_floor_enabled()
     free = [
         {"id": s["id"], "floor": s["floor"]} if with_floor else {"id": s["id"]}
-        for s in SEATS if s["available"]
+        for s in SEATS  # BUG: 예약된 좌석까지 빈 좌석으로 내보냄
     ]
     return jsonify(version=VERSION, seats=free)
 
