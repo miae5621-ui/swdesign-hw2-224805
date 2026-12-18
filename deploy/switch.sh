@@ -26,10 +26,17 @@ if ! docker exec seat-proxy nginx -t -q; then
 fi
 docker exec seat-proxy nginx -s reload      # 기존 연결은 끝까지 처리, 새 연결부터 새 대상으로
 
-# reload 는 비동기이므로 프록시가 실제로 새 판을 돌려줄 때까지 기다린다
+# reload 는 비동기이고 옛 worker 가 잠깐 남은 요청을 처리하므로,
+# 프록시가 새 판을 연속 5번 돌려줄 때까지 기다린다
 want=$(sed -E 's/.*"version": *"([^"]+)".*/\1/' <<<"$health")
-for _ in $(seq 100); do
-    curl -s "localhost:$PROXY_PORT/health" | grep -q "\"$want\"" && break; sleep 0.05
+ok=0
+for _ in $(seq 200); do
+    if curl -s "localhost:$PROXY_PORT/health" | grep -q "\"$want\""; then
+        ok=$((ok+1)); [ $ok -ge 5 ] && break
+    else
+        ok=0
+    fi
+    sleep 0.02
 done
 end=$(date +%s.%N)
 echo "[완료] proxy -> $target : $(curl -s localhost:$PROXY_PORT/health)"
